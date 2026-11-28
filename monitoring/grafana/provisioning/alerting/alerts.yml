@@ -1,0 +1,51 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: securedev-security-alerts
+    folder: SecureDev
+    interval: 10s
+    rules:
+      - uid: securedev-bruteforce-alert
+        title: Posible fuerza bruta
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: (sum(increase(login_failed_total[5m])) or vector(0)) + (sum(increase(security_events_total{type="brute_force_blocked"}[5m])) or vector(0))
+              instant: true
+              refId: A
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    params:
+                      - 5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              refId: C
+        noDataState: OK
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: "Se detectaron más de 5 intentos fallidos / bloqueos por fuerza bruta en los últimos 5 minutos."
+        labels:
+          severity: high
