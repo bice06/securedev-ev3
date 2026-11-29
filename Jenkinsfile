@@ -144,21 +144,21 @@ pipeline {
                         docker rm -f zap-scan || true
                     """
 
-                    // Contar alertas por nivel de riesgo desde zap-report.json usando Python del contenedor test
+                    // Contar alertas por nivel de riesgo desde zap-report.json usando Python vía stdin (compatible con Docker-out-of-Docker)
                     def highCount = sh(
                         script: """
-                            docker run --rm -v "\$(pwd)/${REPORT_DIR}:/reports" securedev-test:${BUILD_NUMBER} python -c "
-import json, os
-p = '/reports/zap-report.json'
+                            docker run --rm -i securedev-test:${BUILD_NUMBER} python -c "
+import json, sys
 counts = {'3': 0, '2': 0, '1': 0, '0': 0}
-if os.path.exists(p):
-    data = json.load(open(p, encoding='utf-8'))
+raw = sys.stdin.read().strip()
+if raw:
+    data = json.loads(raw)
     for site in data.get('site', []):
         for alert in site.get('alerts', []):
             rc = str(alert.get('riskcode', '0'))
             counts[rc] = counts.get(rc, 0) + 1
 print(f'ZAP_RESUMEN Altas={counts[\"3\"]} Medias={counts[\"2\"]} Bajas={counts[\"1\"]} Info={counts[\"0\"]}')
-" > ${REPORT_DIR}/zap-summary.txt
+" < ${REPORT_DIR}/zap-report.json > ${REPORT_DIR}/zap-summary.txt
                             cat ${REPORT_DIR}/zap-summary.txt
                             grep -o 'Altas=[0-9]*' ${REPORT_DIR}/zap-summary.txt | cut -d= -f2
                         """,
