@@ -149,15 +149,15 @@ pipeline {
                         script: """
                             docker run --rm -i securedev-test:${BUILD_NUMBER} python -c "
 import json, sys
-counts = {'3': 0, '2': 0, '1': 0, '0': 0}
+counts = {3: 0, 2: 0, 1: 0, 0: 0}
 raw = sys.stdin.read().strip()
 if raw:
     data = json.loads(raw)
     for site in data.get('site', []):
         for alert in site.get('alerts', []):
-            rc = str(alert.get('riskcode', '0'))
+            rc = int(alert.get('riskcode', 0))
             counts[rc] = counts.get(rc, 0) + 1
-print(f'ZAP_RESUMEN Altas={counts[\"3\"]} Medias={counts[\"2\"]} Bajas={counts[\"1\"]} Info={counts[\"0\"]}')
+print('ZAP_RESUMEN Altas=%d Medias=%d Bajas=%d Info=%d' % (counts[3], counts[2], counts[1], counts[0]))
 " < ${REPORT_DIR}/zap-report.json > ${REPORT_DIR}/zap-summary.txt
                             cat ${REPORT_DIR}/zap-summary.txt
                             grep -o 'Altas=[0-9]*' ${REPORT_DIR}/zap-summary.txt | cut -d= -f2
