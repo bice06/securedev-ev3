@@ -1,7 +1,7 @@
 # ==========================================
 # Etapa 1: Versión VULNERABLE (código original del docente)
 # ==========================================
-FROM python:3.9-slim AS vulnerable
+FROM python:3.10-slim AS vulnerable
 
 WORKDIR /app
 COPY requirements-vulnerable.txt .
