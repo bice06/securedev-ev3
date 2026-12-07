@@ -1,7 +1,7 @@
 # ==========================================
 # Etapa 1: Versión VULNERABLE (código original del docente)
 # ==========================================
-FROM python:3.9-slim AS vulnerable
+FROM python:3.15-slim AS vulnerable
 
 WORKDIR /app
 COPY requirements-vulnerable.txt .
@@ -18,7 +18,7 @@ CMD ["flask", "run", "--host=0.0.0.0", "--port=5000"]
 # ==========================================
 # Etapa 2: Versión SEGURA (producción endurecida)
 # ==========================================
-FROM python:3.12-slim AS segura
+FROM python:3.15-slim AS segura
 
 ARG BUILD_NUMBER=local
 ARG GIT_COMMIT=local
@@ -47,7 +47,7 @@ CMD ["sh", "-c", "python init_db.py && exec gunicorn --bind 0.0.0.0:5000 --worke
 # ==========================================
 # Etapa 3: Imagen de PRUEBAS y ANÁLISIS (SAST / SCA / pytest)
 # ==========================================
-FROM python:3.12-slim AS test
+FROM python:3.15-slim AS test
 
 WORKDIR /app
 ENV PYTHONPATH=/app
